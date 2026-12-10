@@ -11,7 +11,7 @@ Where things live on the VPS:
 | Installer | `/home/deploy/apps/plane/setup.sh` |
 | **Environment file (secrets)** | `/home/deploy/apps/plane/plane-app/plane.env` |
 | Compose file (generated) | `/home/deploy/apps/plane/plane-app/docker-compose.yaml` |
-| Nginx vhost | `/etc/nginx/conf.d/work.solveease.tech.conf` (or `sites-available` if that is your layout) |
+| Nginx vhost | `/etc/nginx/sites-available/work.solveease.tech`, symlinked in `sites-enabled` |
 | Cloudflare origin cert/key | `/etc/ssl/cloudflare/work.solveease.tech.{pem,key}` |
 
 `plane.env` only exists on the server and is never committed. I cannot edit it from here; `solveease/scripts/02-configure-env.sh` does it for you on the server.
@@ -58,14 +58,15 @@ Optional but recommended: set SMTP in the admin panel after first login.
 ~/solveease/scripts/03-bind-localhost.sh
 ```
 
-## 7. Nginx
+## 7. Nginx (sites-available + symlink, like your other sites)
 ```bash
 sudo ~/solveease/scripts/cloudflare-realip.sh
-sudo cp ~/solveease/deploy/nginx-work.solveease.tech.conf /etc/nginx/conf.d/
+sudo cp ~/solveease/deploy/nginx-work.solveease.tech.conf /etc/nginx/sites-available/work.solveease.tech
+sudo ln -s /etc/nginx/sites-available/work.solveease.tech /etc/nginx/sites-enabled/work.solveease.tech
 sudo nginx -t          # must pass before reloading; existing sites are unaffected
 sudo systemctl reload nginx
 ```
-If your other vhosts live in `sites-available/enabled`, put the file there and symlink instead. If `nginx -t` fails, do not reload; send me the error.
+If `nginx -t` fails, remove the link (`sudo rm /etc/nginx/sites-enabled/work.solveease.tech`), do not reload, and send me the error.
 
 ## 8. Start and verify
 ```bash
